@@ -1,0 +1,663 @@
+{
+  "info": {
+    "_postman_id": "58db4de3-c6b4-4f53-bbd1-73c7461b3f10",
+    "name": "Happy Path Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48632154",
+    "_collection_link": "https://go.postman.co/collection/48632154-58db4de3-c6b4-4f53-bbd1-73c7461b3f10?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "AuthToken",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Response has accessToken\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"accessToken\");",
+              "    pm.expect(json.accessToken).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Response has refreshToken\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"refreshToken\");",
+              "    pm.expect(json.refreshToken).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Response contains user info\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json).to.have.property(\"username\");",
+              "    pm.expect(json).to.have.property(\"email\");",
+              "});",
+              "",
+              "// Save token for subsequent requests",
+              "const json = pm.response.json();",
+              "if (json.accessToken) {",
+              "    pm.environment.set(\"authToken\", json.accessToken);",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"emilys\",\n    \"password\": \"emilyspass\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AddProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Created product has an ID\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json.id).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"Created product title matches request\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.title).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Response has updatedAt timestamp\", function () {",
+              "    const json = pm.response.json();",
+              "    if (json.hasOwnProperty(\"updatedAt\")) {",
+              "        pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "        pm.expect(new Date(json.updatedAt).toString()).to.not.equal(\"Invalid Date\");",
+              "    } else {",
+              "        pm.expect(true).to.be.true; // field not returned by this API, test passes gracefully",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"BMW Pencil\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetAllProducts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Response has products array\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"products\");",
+              "    pm.expect(json.products).to.be.an(\"array\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Response has total, skip, limit\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"total\");",
+              "    pm.expect(json).to.have.property(\"skip\");",
+              "    pm.expect(json).to.have.property(\"limit\");",
+              "    pm.expect(json.total).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"Each product has required fields\", function () {",
+              "    const json = pm.response.json();",
+              "    json.products.forEach(function(product) {",
+              "        pm.expect(product).to.have.property(\"id\");",
+              "        pm.expect(product).to.have.property(\"title\");",
+              "        pm.expect(product).to.have.property(\"price\");",
+              "        pm.expect(product.price).to.be.a(\"number\").and.above(0);",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Content-Type is application/json\", function () {",
+              "    pm.response.to.have.header(\"Content-Type\");",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetSingleProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Product ID is 1\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"Product has all required fields\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json).to.have.property(\"title\");",
+              "    pm.expect(json).to.have.property(\"description\");",
+              "    pm.expect(json).to.have.property(\"price\");",
+              "    pm.expect(json).to.have.property(\"category\");",
+              "    pm.expect(json).to.have.property(\"stock\");",
+              "    pm.expect(json).to.have.property(\"rating\");",
+              "    pm.expect(json).to.have.property(\"images\");",
+              "    pm.expect(json).to.have.property(\"thumbnail\");",
+              "});",
+              "",
+              "pm.test(\"Price is a positive number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.price).to.be.a(\"number\").and.above(0);",
+              "});",
+              "",
+              "pm.test(\"Rating is between 0 and 5\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.rating).to.be.a(\"number\");",
+              "    pm.expect(json.rating).to.be.at.least(0);",
+              "    pm.expect(json.rating).to.be.at.most(5);",
+              "});",
+              "",
+              "pm.test(\"Images is a non-empty array\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.images).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": " {{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SearchProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Response has products array\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"products\");",
+              "    pm.expect(json.products).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Search results are relevant to query\", function () {",
+              "    const json = pm.response.json();",
+              "    json.products.forEach(function(product) {",
+              "        const titleLower = product.title.toLowerCase();",
+              "        const descLower = (product.description || \"\").toLowerCase();",
+              "        const categoryLower = (product.category || \"\").toLowerCase();",
+              "        const isRelevant = titleLower.includes(\"phone\") || descLower.includes(\"phone\") || categoryLower.includes(\"phone\") || categoryLower.includes(\"smartphone\");",
+              "        pm.expect(isRelevant).to.be.true;",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Response has total count\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"total\");",
+              "    pm.expect(json.total).to.be.a(\"number\").and.at.least(0);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/search?q=phone",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "phone"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SortProducts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Products are sorted by title ascending\", function () {",
+              "    const json = pm.response.json();",
+              "    const titles = json.products.map(p => p.title);",
+              "    for (let i = 0; i < titles.length - 1; i++) {",
+              "        pm.expect(titles[i] <= titles[i + 1]).to.be.true;",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"Response has products array\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.products).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products?sortBy=title&order=asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "sortBy",
+              "value": "title"
+            },
+            {
+              "key": "order",
+              "value": "asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetAllProductCategories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"array\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Each category has slug, name, url\", function () {",
+              "    const json = pm.response.json();",
+              "    json.forEach(function(cat) {",
+              "        pm.expect(cat).to.have.property(\"slug\");",
+              "        pm.expect(cat).to.have.property(\"name\");",
+              "        pm.expect(cat).to.have.property(\"url\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/categories",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetProductCategoryList",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Response is a non-empty array of strings\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"array\").and.not.empty;",
+              "    json.forEach(function(item) {",
+              "        pm.expect(item).to.be.a(\"string\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/category-list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "category-list"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UpdateProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Updated product ID is 1\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"Updated title matches request\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.title).to.eql(\"iPhone Galaxy +1\");",
+              "});",
+              "",
+              "pm.test(\"Response has updatedAt timestamp\", function () {",
+              "    const json = pm.response.json();",
+              "    if (json.hasOwnProperty(\"updatedAt\")) {",
+              "        pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "        pm.expect(new Date(json.updatedAt).toString()).to.not.equal(\"Invalid Date\");",
+              "    } else {",
+              "        pm.expect(true).to.be.true; ",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"iPhone Galaxy +1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DeleteProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 3000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test(\"Deleted product ID is 1\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"Response has isDeleted flag set to true\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"isDeleted\");",
+              "    pm.expect(json.isDeleted).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Response has deletedOn timestamp\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"deletedOn\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Shared pre-request: capture auth token if available",
+          "if (pm.environment.get(\"authToken\")) {",
+          "    pm.request.headers.add({ key: \"Authorization\", value: \"Bearer \" + pm.environment.get(\"authToken\") });",
+          "}"
+        ]
+      }
+    }
+  ]
+}

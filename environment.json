@@ -1,0 +1,28 @@
+{
+	"id": "ff985b22-04ff-47f5-8f4f-2b1bfb8fda02",
+	"name": "ecom",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "https://dummyjson.com",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		},
+		{
+			"key": "id",
+			"value": "1",
+			"type": "any",
+			"enabled": true
+		}
+	],
+	"color": null,
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-04-30T15:52:46.119Z",
+	"_postman_exported_using": "Postman/12.7.0"
+}
