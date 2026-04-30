@@ -24,7 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: newman/
+          name: newman-report
           path: newman/
           retention-days: 1
 
