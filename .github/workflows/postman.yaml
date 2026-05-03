@@ -22,6 +22,8 @@ jobs:
         run: |
           newman run ./Collections/postman_collection.json -e ./Environments/environment.json -r htmlextra,cli
           newman run ./Collections/Negative_Testcases_collection.json -e ./Environments/environment.json -r htmlextra,cli
+          newman run ./Collections/Performance_Tests.json -e ./Environments/environment.json -r htmlextra,cli
+          newman run ./Collections/Schema_Validation_Tests.json -e ./Environments/environment.json -r htmlextra,cli
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

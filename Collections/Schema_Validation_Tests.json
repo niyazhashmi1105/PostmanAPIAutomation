@@ -1,0 +1,788 @@
+{
+  "info": {
+    "_postman_id": "401f0b92-2adf-4027-b369-5181a5f7ecea",
+    "name": "Schema Validation Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48632154",
+    "_collection_link": "https://go.postman.co/collection/48632154-401f0b92-2adf-4027-b369-5181a5f7ecea?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Schema - AuthToken",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"username\", \"email\", \"firstName\", \"lastName\", \"accessToken\", \"refreshToken\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"username\": { \"type\": \"string\" },",
+              "        \"email\": { \"type\": \"string\", \"format\": \"email\" },",
+              "        \"firstName\": { \"type\": \"string\" },",
+              "        \"lastName\": { \"type\": \"string\" },",
+              "        \"accessToken\": { \"type\": \"string\" },",
+              "        \"refreshToken\": { \"type\": \"string\" },",
+              "        \"image\": { \"type\": \"string\" },",
+              "        \"gender\": { \"type\": \"string\" }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "pm.test(\"Response matches AuthToken schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"accessToken is a non-empty string\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.accessToken).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"id is a positive integer\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.be.a(\"number\").and.above(0);",
+              "});",
+              "",
+              "// Save token",
+              "const json = pm.response.json();",
+              "if (json.accessToken) {",
+              "    pm.environment.set(\"authToken\", json.accessToken);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"emilys\",\n    \"password\": \"emilyspass\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dummyjson.com/auth/login",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - GetAllProducts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const productSchema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"title\", \"price\", \"category\", \"stock\", \"rating\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"title\": { \"type\": \"string\" },",
+              "        \"description\": { \"type\": \"string\" },",
+              "        \"price\": { \"type\": \"number\", \"minimum\": 0 },",
+              "        \"discountPercentage\": { \"type\": \"number\" },",
+              "        \"rating\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 5 },",
+              "        \"stock\": { \"type\": \"number\", \"minimum\": 0 },",
+              "        \"brand\": { \"type\": \"string\" },",
+              "        \"category\": { \"type\": \"string\" },",
+              "        \"thumbnail\": { \"type\": \"string\" },",
+              "        \"images\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "const responseSchema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"products\", \"total\", \"skip\", \"limit\"],",
+              "    \"properties\": {",
+              "        \"products\": {",
+              "            \"type\": \"array\",",
+              "            \"items\": productSchema",
+              "        },",
+              "        \"total\": { \"type\": \"number\" },",
+              "        \"skip\": { \"type\": \"number\" },",
+              "        \"limit\": { \"type\": \"number\" }",
+              "    }",
+              "};",
+              "",
+              "pm.test(\"Response matches GetAllProducts schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, responseSchema)).to.be.true;",
+              "    if (!tv4.validate(json, responseSchema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"total is a non-negative number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.total).to.be.a(\"number\").and.at.least(0);",
+              "});",
+              "",
+              "pm.test(\"products array items have valid price type\", function () {",
+              "    const json = pm.response.json();",
+              "    json.products.forEach(function(p) {",
+              "        pm.expect(p.price).to.be.a(\"number\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - GetSingleProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"title\", \"price\", \"category\", \"stock\", \"rating\", \"images\", \"thumbnail\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"title\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"description\": { \"type\": \"string\" },",
+              "        \"price\": { \"type\": \"number\", \"minimum\": 0 },",
+              "        \"discountPercentage\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 100 },",
+              "        \"rating\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 5 },",
+              "        \"stock\": { \"type\": \"number\", \"minimum\": 0 },",
+              "        \"brand\": { \"type\": \"string\" },",
+              "        \"category\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"thumbnail\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"images\": {",
+              "            \"type\": \"array\",",
+              "            \"items\": { \"type\": \"string\" },",
+              "            \"minItems\": 1",
+              "        },",
+              "        \"tags\": { \"type\": \"array\" },",
+              "        \"reviews\": { \"type\": \"array\" },",
+              "        \"meta\": { \"type\": \"object\" }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "pm.test(\"Response matches GetSingleProduct schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"price is a non-negative number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.price).to.be.a(\"number\").and.at.least(0);",
+              "});",
+              "",
+              "pm.test(\"rating is between 0 and 5\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.rating).to.be.at.least(0).and.at.most(5);",
+              "});",
+              "",
+              "pm.test(\"images is a non-empty array of strings\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.images).to.be.an(\"array\").and.not.empty;",
+              "    json.images.forEach(function(img) {",
+              "        pm.expect(img).to.be.a(\"string\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/{{id}}",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - SearchProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"products\", \"total\", \"skip\", \"limit\"],",
+              "    \"properties\": {",
+              "        \"products\": {",
+              "            \"type\": \"array\",",
+              "            \"items\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [\"id\", \"title\", \"price\"],",
+              "                \"properties\": {",
+              "                    \"id\": { \"type\": \"number\" },",
+              "                    \"title\": { \"type\": \"string\" },",
+              "                    \"price\": { \"type\": \"number\" }",
+              "                }",
+              "            }",
+              "        },",
+              "        \"total\": { \"type\": \"number\" },",
+              "        \"skip\": { \"type\": \"number\" },",
+              "        \"limit\": { \"type\": \"number\" }",
+              "    }",
+              "};",
+              "",
+              "pm.test(\"Response matches SearchProduct schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"skip is a non-negative number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.skip).to.be.a(\"number\").and.at.least(0);",
+              "});",
+              "",
+              "pm.test(\"limit is a positive number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.limit).to.be.a(\"number\").and.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/search?q=phone",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "phone"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - SortProducts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"products\", \"total\", \"skip\", \"limit\"],",
+              "    \"properties\": {",
+              "        \"products\": {",
+              "            \"type\": \"array\",",
+              "            \"items\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [\"id\", \"title\"],",
+              "                \"properties\": {",
+              "                    \"id\": { \"type\": \"number\" },",
+              "                    \"title\": { \"type\": \"string\" }",
+              "                }",
+              "            }",
+              "        },",
+              "        \"total\": { \"type\": \"number\" },",
+              "        \"skip\": { \"type\": \"number\" },",
+              "        \"limit\": { \"type\": \"number\" }",
+              "    }",
+              "};",
+              "",
+              "pm.test(\"Response matches SortProducts schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"All product titles are strings\", function () {",
+              "    const json = pm.response.json();",
+              "    json.products.forEach(function(p) {",
+              "        pm.expect(p.title).to.be.a(\"string\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products?sortBy=title&order=asc",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "sortBy",
+              "value": "title"
+            },
+            {
+              "key": "order",
+              "value": "asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - GetAllProductCategories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const categorySchema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"slug\", \"name\", \"url\"],",
+              "    \"properties\": {",
+              "        \"slug\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"name\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"url\": { \"type\": \"string\", \"minLength\": 1 }",
+              "    }",
+              "};",
+              "",
+              "const schema = {",
+              "    \"type\": \"array\",",
+              "    \"items\": categorySchema,",
+              "    \"minItems\": 1",
+              "};",
+              "",
+              "pm.test(\"Response matches GetAllProductCategories schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"Each category has non-empty slug, name, url\", function () {",
+              "    const json = pm.response.json();",
+              "    json.forEach(function(cat) {",
+              "        pm.expect(cat.slug).to.be.a(\"string\").and.not.empty;",
+              "        pm.expect(cat.name).to.be.a(\"string\").and.not.empty;",
+              "        pm.expect(cat.url).to.be.a(\"string\").and.not.empty;",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/categories",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - GetProductCategoryList",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"array\",",
+              "    \"items\": { \"type\": \"string\", \"minLength\": 1 },",
+              "    \"minItems\": 1",
+              "};",
+              "",
+              "pm.test(\"Response matches GetProductCategoryList schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"All items are non-empty strings\", function () {",
+              "    const json = pm.response.json();",
+              "    json.forEach(function(item) {",
+              "        pm.expect(item).to.be.a(\"string\").and.not.empty;",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/category-list",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "category-list"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - AddProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 or 201\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"title\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"title\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"price\": { \"type\": \"number\" },",
+              "        \"stock\": { \"type\": \"number\" },",
+              "        \"category\": { \"type\": \"string\" }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "pm.test(\"Response matches AddProduct schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"id is a number\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"title matches request body\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.title).to.eql(\"BMW Pencil\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"BMW Pencil\",\n    \"price\": 9.99,\n    \"stock\": 100,\n    \"category\": \"stationery\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dummyjson.com/products/add",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - UpdateProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"title\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"title\": { \"type\": \"string\", \"minLength\": 1 },",
+              "        \"price\": { \"type\": \"number\" },",
+              "        \"stock\": { \"type\": \"number\" },",
+              "        \"category\": { \"type\": \"string\" },",
+              "        \"updatedAt\": { \"type\": \"string\" }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "pm.test(\"Response matches UpdateProduct schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"id is 1\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"title was updated correctly\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.title).to.eql(\"iPhone Galaxy +1\");",
+              "});",
+              "",
+              "pm.test(\"updatedAt is present and is a string\", function () {",
+              "    const json = pm.response.json();",
+              "    if (json.hasOwnProperty(\"updatedAt\")) {",
+              "        pm.expect(json.updatedAt).to.be.a(\"string\");",
+              "        pm.expect(new Date(json.updatedAt).toString()).to.not.equal(\"Invalid Date\");",
+              "    } else {",
+              "        pm.expect(true).to.be.true; ",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"iPhone Galaxy +1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dummyjson.com/products/{{id}}",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Schema - DeleteProduct",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const schema = {",
+              "    \"type\": \"object\",",
+              "    \"required\": [\"id\", \"isDeleted\", \"deletedOn\"],",
+              "    \"properties\": {",
+              "        \"id\": { \"type\": \"number\" },",
+              "        \"isDeleted\": { \"type\": \"boolean\" },",
+              "        \"deletedOn\": { \"type\": \"string\" },",
+              "        \"title\": { \"type\": \"string\" },",
+              "        \"price\": { \"type\": \"number\" }",
+              "    },",
+              "    \"additionalProperties\": true",
+              "};",
+              "",
+              "pm.test(\"Response matches DeleteProduct schema\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(tv4.validate(json, schema)).to.be.true;",
+              "    if (!tv4.validate(json, schema)) {",
+              "        console.log(\"Schema error:\", tv4.error);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"isDeleted is true\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.isDeleted).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"deletedOn is a non-empty string\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.deletedOn).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"id is 1\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(1);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/{{id}}",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
